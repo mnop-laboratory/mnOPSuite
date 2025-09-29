@@ -285,7 +285,8 @@ def set_pump_factor(factor=0.2):
 
 def set_replicator_table(wavelengths=None,wns=None,pumps=None,
                          pump_max=100,monochromate=True,
-                         tunetime=30,monotime=2,savetime=1,mono_offset=0):
+                         tunetime=30,monotime=2,savetime=1,mono_offset=0,
+                         ax0_trick=False):
 
     assert wavelengths is not None or wns is not None
     assert wavelengths is None or wns is None
@@ -306,6 +307,16 @@ def set_replicator_table(wavelengths=None,wns=None,pumps=None,
             cmd = "@mir setsignal %i" % wavelengths[i]
             print(cmd)
             Ws.send(cmd)
+
+            if ax0_trick:
+                wait = tunetime/3
+                print('Waiting for %i seconds..' % wait)
+                time.sleep(wait)
+
+                cmd = "@ax 0 moveabs 15"
+                print(cmd)
+                Ws.send(cmd)
+
             print('Waiting for %i seconds..'%tunetime)
             time.sleep(tunetime)  # make sure the delay is at least 0.5 s
 
@@ -335,12 +346,13 @@ def set_replicator_table(wavelengths=None,wns=None,pumps=None,
         Ws.close()
         raise
 
-def touchup_replicator_table(N,Nstart=0,pumps=None,optimize=True,tunetime=15,optimize_time=7):
+def touchup_replicator_table(N,Nstart=0,pumps=None,optimize=True,tunetime=15,optimize_time=7,
+                             module='mir'):
 
     Ws = WsHandler(alpha_uri)
 
     global pumpmax
-    if hasattr(pumps,'__len__') and len(pumps)==N:
+    if hasattr(pumps,'__len__'):
         setpump=True
         for pump in pumps:
             if pump>pumpmax:
@@ -361,7 +373,7 @@ def touchup_replicator_table(N,Nstart=0,pumps=None,optimize=True,tunetime=15,opt
 
             if optimize:
                 print('Optimizing...')
-                cmd = "@mir optimize"
+                cmd = "@%s optimize"%module
                 print(cmd)
                 Ws.send(cmd)
                 print('Waiting %1.2f seconds..'%optimize_time)
@@ -369,7 +381,7 @@ def touchup_replicator_table(N,Nstart=0,pumps=None,optimize=True,tunetime=15,opt
 
             if setpump:
                 print('Setting pump=%1.1f...'%pumps[i])
-                cmd='@mir setpump %1.1f'%pumps[i]
+                cmd='@%s setpump %1.1f'%(module,pumps[i])
                 print(cmd)
                 Ws.send(cmd)
                 time.sleep(1)

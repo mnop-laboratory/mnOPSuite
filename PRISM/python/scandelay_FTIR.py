@@ -282,7 +282,7 @@ def align_interferograms_new(intfgs_arr, delay_calibration_factor=1,
         return x0
 
     #--- Find average characteristic index of x0_fwd vs x0_bwd = shift0
-    if not shift0:
+    if shift0 is None:
         # Use the specified shift channel, and perform analysis there.
         intfg_mutual_fwd = intfgs_mutual_fwd[shift_channel]
         intfg_mutual_bwd = intfgs_mutual_bwd[shift_channel]
@@ -394,7 +394,7 @@ def fit_envelope(f,sabs):
     f0_2 = 2*f0
     ind2 = np.argmin(np.abs(f-f0_2))
     A_2 = sabs[ind2]
-    if A_2/A > .2: # What should this threshold be?  If it is too low, then 2*omega peak may be grabbed instead
+    if A_2/A > 1: # What should this threshold be?  If it is too low, then 2*omega peak may be grabbed instead
         f0=f0_2
         A=A_2
         print('Picking higher peak!')
